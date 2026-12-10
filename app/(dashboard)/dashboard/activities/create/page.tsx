@@ -27,6 +27,10 @@ import { createActivity } from "@/app/actions/activity.action";
 import { Spinner } from "@/components/ui/spinner";
 import { CreateActivitySchema } from "@/lib/validators/activity.validator";
 
+// The slug has no input: it is derived from the title on submit and validated by the server action.
+// Requiring it here kept `isValid` false forever and the submit button disabled.
+const formSchema = CreateActivitySchema.omit({ slug: true });
+
 export default function CreateActivity() {
   const [picture, setPicture] = useState<File>();
   const [pictureUrl, setPictureUrl] = useState<string>();
@@ -43,17 +47,16 @@ export default function CreateActivity() {
     setPictureUrl(undefined);
   }
 
-  const form = useForm<z.infer<typeof CreateActivitySchema>>({
-    resolver: zodResolver(CreateActivitySchema),
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
     defaultValues: {
       title: "",
       content: "",
-      slug: "",
       category: "",
     },
   });
 
-  async function onSubmit(values: z.infer<typeof CreateActivitySchema>) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!picture) {
       toast.error("Foto harus diinput");
       return;
