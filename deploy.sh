@@ -4,11 +4,13 @@
 # Mirrors the steps in .github/workflows/deploy.yml.
 #
 # Usage:
-#   ./deploy.sh <pm2-app-name> [--clear-image-cache]
+#   ./deploy.sh <pm2-app-name> [--clear-image-cache] [--install]
 #   PM2_APP_NAME=<pm2-app-name> ./deploy.sh
 #
 # --clear-image-cache  Remove .next/cache/images so replaced images
 #                      (same file name, new content) show up immediately.
+# --install            Force a clean `npm ci` even if package-lock.json
+#                      has not changed since the last install.
 
 set -euo pipefail
 
@@ -21,12 +23,14 @@ REMOTE="origin"
 
 APP_NAME="${PM2_APP_NAME:-}"
 CLEAR_IMAGE_CACHE=false
+FORCE_INSTALL=false
 
 for arg in "$@"; do
   case "$arg" in
     --clear-image-cache) CLEAR_IMAGE_CACHE=true ;;
+    --install) FORCE_INSTALL=true ;;
     -h|--help)
-      sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     -*) echo "Unknown option: $arg" >&2; exit 1 ;;
@@ -36,7 +40,7 @@ done
 
 if [[ -z "$APP_NAME" ]]; then
   echo "Error: pm2 app name is required." >&2
-  echo "Usage: ./deploy.sh <pm2-app-name> [--clear-image-cache]" >&2
+  echo "Usage: ./deploy.sh <pm2-app-name> [--clear-image-cache] [--install]" >&2
   echo "Available pm2 apps:" >&2
   pm2 list >&2 || true
   exit 1
@@ -51,6 +55,24 @@ fi
 cd "$(dirname "$(readlink -f "$0")")"
 
 step() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
+
+# npm writes node_modules/.package-lock.json only after an install finishes.
+# Reinstall when it is missing (no install yet, or the last one was
+# interrupted) or older than package-lock.json (the lockfile changed).
+install_deps() {
+  local hidden="node_modules/.package-lock.json"
+  if [[ "$FORCE_INSTALL" == true ]]; then
+    echo "Forced with --install."
+  elif [[ ! -f "$hidden" ]]; then
+    echo "node_modules is missing or incomplete."
+  elif [[ package-lock.json -nt "$hidden" ]]; then
+    echo "package-lock.json changed since the last install."
+  else
+    echo "package-lock.json unchanged: skipping npm ci."
+    return 0
+  fi
+  npm ci --no-audit --no-fund
+}
 
 step "Checking working tree"
 if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
@@ -71,7 +93,7 @@ else
 fi
 
 step "Installing dependencies"
-npm ci
+install_deps
 
 step "Prisma: generate client and apply migrations"
 npx prisma generate
@@ -93,7 +115,7 @@ if ! npm run build; then
   fi
   echo "Error: build failed. Rolling back to $BEFORE..." >&2
   git reset --hard "$BEFORE"
-  npm ci
+  install_deps
   npx prisma generate
   npm run build
   pm2 restart "$APP_NAME" --update-env
