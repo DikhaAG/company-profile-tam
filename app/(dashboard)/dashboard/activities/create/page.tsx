@@ -22,6 +22,7 @@ import { useState, useTransition } from "react";
 import slugify from "slugify";
 import { toast } from "sonner";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import TiptapEditor from "@/components/dashboard/TipTapEditor";
 import { createActivity } from "@/app/actions/activity.action";
 import { Spinner } from "@/components/ui/spinner";
@@ -35,6 +36,7 @@ export default function CreateActivity() {
   const [picture, setPicture] = useState<File>();
   const [pictureUrl, setPictureUrl] = useState<string>();
   const [isPending, startTransition] = useTransition();
+  const router = useRouter();
 
   function handlePicture(e: React.ChangeEvent<HTMLInputElement>) {
     const picture = e.target.files?.[0];
@@ -85,6 +87,7 @@ export default function CreateActivity() {
           image,
         });
         toast.success("Activity created!");
+        router.push("/dashboard/activities");
       } catch {
         toast.error("Something went wrong");
       }
