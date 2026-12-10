@@ -23,6 +23,7 @@ export default async function DashboardUsersPage() {
               <tr className="border-b">
                 <th className="p-3 font-medium">Full Name</th>
                 <th className="p-3 font-medium">Username</th>
+                <th className="p-3 font-medium">Email</th>
                 <th className="p-3 font-medium">Role</th>
                 <th className="p-3 font-medium">Actions</th>
               </tr>
@@ -32,6 +33,7 @@ export default async function DashboardUsersPage() {
                 <tr key={user.id} className="border-b last:border-0">
                   <td className="p-3">{user.fullName}</td>
                   <td className="p-3">{user.username}</td>
+                  <td className="p-3">{user.email ?? "-"}</td>
                   <td className="p-3">
                     <UserRoleSelect userId={user.id} role={user.role} />
                   </td>

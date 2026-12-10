@@ -106,17 +106,24 @@ async function ensureImage(entityId: number, mediaTable: MediaTable, url: string
 }
 
 async function main() {
+  // Must match the email of the admin's account in Clerk, or the dashboard will bounce them back to /login.
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  if (!adminEmail) {
+    console.warn("ADMIN_EMAIL is not set: the admin user will have no email and cannot log in.");
+  }
+
   await prisma.user.upsert({
     where: { username: 'administrator' },
-    update: {},
+    update: adminEmail ? { email: adminEmail } : {},
     create: {
         fullName : 'Administrator',
         username: 'administrator',
+        email: adminEmail,
         role: UserRole.ADMIN
     },
   })
 
-  console.log("Admin user created");
+  console.log(`Admin user created${adminEmail ? ` (${adminEmail})` : ""}`);
 
   for (const { image, ...activity } of activities) {
     const created = await prisma.activity.upsert({

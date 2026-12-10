@@ -16,6 +16,7 @@ export async function createUser(input: z.input<typeof CreateUserSchema>) {
 
   const data = CreateUserSchema.parse({
     username: input.username,
+    email: input.email,
     fullName: input.fullName,
     role: input.role,
   });
@@ -26,10 +27,10 @@ export async function createUser(input: z.input<typeof CreateUserSchema>) {
 }
 export async function getUser() {
   const clerkUser = await currentUser();
-  if (!clerkUser?.username) return null;
+  const email = clerkUser?.primaryEmailAddress?.emailAddress;
+  if (!email) return null;
 
-  const user = await UserService.getByUsername(clerkUser.username);
-  return user;
+  return await UserService.getByEmail(email);
 }
 
 export async function getAllUsers() {

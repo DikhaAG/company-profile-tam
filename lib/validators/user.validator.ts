@@ -13,12 +13,14 @@ export const UserRoleEnum = z.enum(["ADMIN", "TECHNICIAN", "USER"]);
 
 const UserBaseSchema = z.object({
   username: z.string().min(8).max(30).optional(),
+  email: z.string().trim().toLowerCase().email().optional(),
   fullName: z.string().min(1).optional(),
   role: UserRoleEnum.optional(),
 });
 
 export const CreateUserSchema = UserBaseSchema.extend({
   username: z.string().min(8).max(30),
+  email: z.string().trim().toLowerCase().email(),
   fullName: z.string().min(1),
   role: UserRoleEnum,
 });

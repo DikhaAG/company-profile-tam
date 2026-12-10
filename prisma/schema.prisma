@@ -47,6 +47,8 @@ model User {
   id       Int      @id @default(autoincrement())
   role     UserRole
   username String   @unique
+  // Matches the Clerk account's primary email; this is how a Clerk session maps to a local user.
+  email    String?  @unique
   fullName String
 
   createdAt DateTime @default(now())

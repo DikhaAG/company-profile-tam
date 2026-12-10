@@ -65,10 +65,17 @@ export const UserService = {
     });
   },
 
+  async getByEmail(email: string) {
+    return await prisma.user.findUnique({
+      where: { email: email.toLowerCase() },
+    });
+  },
+
   async create(data: CreateUserDTO) {
     return await prisma.user.create({
       data: {
         username: data.username,
+        email: data.email,
         role: data.role,
         fullName: data.fullName,
       },
