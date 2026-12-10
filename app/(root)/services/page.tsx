@@ -5,7 +5,7 @@ import PageHeader from "@/components/root/PageHeader";
 export const metadata: Metadata = {
   title: "Services",
   description:
-    "Explore the range of IT services Taruna Anugrah Mandiri offers, built to keep your business connected and running without interruption.",
+    "Explore the range of IT services Taruna Anugerah Mandiri offers, built to keep your business connected and running without interruption.",
   alternates: { canonical: "/services" },
   openGraph: { url: "/services" },
 };

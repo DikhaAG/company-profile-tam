@@ -7,7 +7,7 @@ import PageHeader from "@/components/root/PageHeader";
 export const metadata: Metadata = {
   title: "Activities",
   description:
-    "A look at the projects and installations the Taruna Anugrah Mandiri team has completed for clients who trust us with their infrastructure.",
+    "A look at the projects and installations the Taruna Anugerah Mandiri team has completed for clients who trust us with their infrastructure.",
   alternates: { canonical: "/activities" },
   openGraph: { url: "/activities" },
 };

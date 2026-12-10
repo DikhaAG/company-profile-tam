@@ -10,9 +10,9 @@ const poppins = Poppins({
   display: "swap",
 });
 
-const siteName = "Taruna Anugrah Mandiri";
+const siteName = "Taruna Anugerah Mandiri";
 const defaultDescription =
-  "Taruna Anugrah Mandiri is a leading IT solutions provider, specializing in hardwared & software development, system integration, and IT consulting services.";
+  "Taruna Anugerah Mandiri is a leading IT solutions provider, specializing in hardware & software development, system integration, and IT consulting services.";
 const defaultOgImage = "/images/open-graph.png";
 
 export const metadata: Metadata = {

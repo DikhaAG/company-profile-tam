@@ -5,7 +5,7 @@ import PageHeader from "@/components/root/PageHeader";
 export const metadata: Metadata = {
   title: "Gallery",
   description:
-    "Browse through photos of Taruna Anugrah Mandiri's completed projects and see the quality we bring to every job.",
+    "Browse through photos of Taruna Anugerah Mandiri's completed projects and see the quality we bring to every job.",
   alternates: { canonical: "/gallery" },
   openGraph: { url: "/gallery" },
 };
