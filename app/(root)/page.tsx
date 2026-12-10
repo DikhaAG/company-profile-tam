@@ -7,6 +7,7 @@ import Partners from "@/components/root/Home/Partners";
 import Activities from "@/components/root/Home/Activities";
 import Services from "@/components/root/Home/Services";
 import Gallery from "@/components/root/Home/Gallery";
+import Glance from "@/components/root/Home/Glance";
 import FindUs from "@/components/root/About/FindUs";
 
 export default function Home() {
@@ -14,6 +15,7 @@ export default function Home() {
     <>
       <Hero />
       <Partners />
+      <Glance />
       <About />
       <Services />
       <Features />
