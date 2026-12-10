@@ -26,7 +26,7 @@ const partners = [
   },
   {
     name: "Huawei",
-    logo: "https://pngfile.net/files/preview/1280x418/4381749758593e7nnvybzytvribyqj5jaq2bqeiscoi1planhwqqjhhpqjfupvejxg62fsyxyzpucxg4v9ypynls4kjrsqaeafmemfqs3firnjlhu.png",
+    logo: "/images/partners/huawei.png",
   },
   {
     name: "Palo Alto Networks",
