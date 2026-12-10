@@ -1,4 +1,4 @@
-import { MediaTable, MediaType, Prisma } from "@/generated/prisma/client";
+import { Media, MediaTable, MediaType, Prisma } from "@/generated/prisma/client";
 import path from "path";
 import { prisma } from "@/lib/prisma";
 import { BASE_DIR, saveFile } from "@/lib/upload";
@@ -10,6 +10,26 @@ export type MediaListOptions = {
   search?: string;
   orderBy?: Prisma.MediaOrderByWithRelationInput;
 };
+
+// Removes the uploaded file behind a media row. Rows that point at an external URL
+// (e.g. the seeded Unsplash images) have no filename and nothing on disk to remove.
+async function removeStoredFile(media: Pick<Media, "mediaTable" | "filename">) {
+  if (!media.filename) return;
+
+  const filePath = path.join(
+    BASE_DIR,
+    media.mediaTable.toLowerCase(),
+    media.filename,
+  );
+
+  try {
+    await fs.unlink(filePath);
+  } catch (err: unknown) {
+    if (err instanceof Error && "code" in err && err.code !== "ENOENT") {
+      throw err;
+    }
+  }
+}
 
 export const MediaService = {
   async upload({
@@ -94,19 +114,7 @@ export const MediaService = {
     });
 
     for (const media of mediaList) {
-      const filePath = path.join(
-        BASE_DIR,
-        media.mediaTable.toLowerCase(),
-        media.filename as string,
-      );
-
-      try {
-        await fs.unlink(filePath);
-      } catch (err: unknown) {
-        if (err instanceof Error && "code" in err && err.code !== "ENOENT") {
-          throw err;
-        }
-      }
+      await removeStoredFile(media);
     }
 
     await prisma.media.deleteMany({ where: { entityId, mediaTable } });
@@ -121,19 +129,7 @@ export const MediaService = {
       throw new Error("Media not found");
     }
 
-    const filePath = path.join(
-      BASE_DIR,
-      media.mediaTable.toLowerCase(),
-      media.filename as string,
-    );
-
-    try {
-      await fs.unlink(filePath);
-    } catch (err: unknown) {
-      if (err instanceof Error && "code" in err && err.code !== "ENOENT") {
-        throw err;
-      }
-    }
+    await removeStoredFile(media);
 
     await prisma.media.delete({
       where: { id: mediaId },
